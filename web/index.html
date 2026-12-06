@@ -5,133 +5,150 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Perp Desk — guardrailed paper trading on Solana devnet</title>
     <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; }
     body {
-      margin: 0;
       min-height: 100dvh;
       display: flex;
       justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
-      color: #f5f7ff;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+      color: #ededed;
       background:
-        radial-gradient(1.5px 1.5px at 12% 12%, rgba(255,255,255,0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 68% 6%, rgba(255,255,255,0.6) 50%, transparent 51%),
-        radial-gradient(1.2px 1.2px at 86% 20%, rgba(255,255,255,0.5) 50%, transparent 51%),
-        radial-gradient(1px 1px at 30% 26%, rgba(255,255,255,0.45) 50%, transparent 51%),
-        radial-gradient(140% 70% at 50% 125%, rgba(255,90,60,0.26) 0%, rgba(255,120,70,0.10) 36%, transparent 60%),
-        linear-gradient(180deg, #04060f 0%, #070d22 50%, #0b1434 100%);
-      background-attachment: fixed;
+        radial-gradient(60% 30% at 50% -4%, rgba(245, 183, 76, 0.06), transparent 70%),
+        #050505;
+      -webkit-font-smoothing: antialiased;
     }
     main {
       width: 100%;
-      max-width: 30rem;
-      padding: 1.25rem 1.1rem 3rem;
+      max-width: 26rem;
+      padding: 2rem 1.25rem 3rem;
       display: grid;
-      gap: 1rem;
+      gap: 1.6rem;
       align-content: start;
     }
-    header { text-align: center; display: grid; gap: 0.35rem; margin-bottom: 0.25rem; }
+    header { display: grid; gap: 0.6rem; text-align: center; justify-items: center; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f5b74c;
+    }
     h1 {
-      margin: 0;
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(180deg, #ffffff 30%, #ffd9a8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      color: #fafafa;
     }
-    .sub { margin: 0; font-size: 0.88rem; color: rgba(245,247,255,0.62); font-weight: 500; }
-    .glass {
-      background: rgba(255,255,255,0.055);
-      border: 1px solid rgba(255,255,255,0.11);
-      border-radius: 20px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.08);
-      padding: 1rem 1.2rem;
+    .sub { font-size: 13.5px; line-height: 1.5; color: rgba(237,237,237,0.55); max-width: 20rem; }
+    section { display: grid; gap: 0.7rem; }
+    .label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(237,237,237,0.38);
     }
-    #price-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; }
-    #sol-price { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    #price-meta { font-size: 0.72rem; color: rgba(245,247,255,0.5); }
+    #price-line {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 0.85rem 0.1rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #sol-price {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #fafafa;
+      font-variant-numeric: tabular-nums;
+    }
+    #price-meta { font-size: 11px; color: rgba(237,237,237,0.4); font-variant-numeric: tabular-nums; text-align: right; }
     #desk-form { display: flex; gap: 0.5rem; }
     #cmd {
       flex: 1;
-      padding: 0.8rem 1rem;
-      font-size: 0.95rem;
+      padding: 0.7rem 0.9rem;
+      font-size: 13.5px;
       font-family: inherit;
-      color: #f5f7ff;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 999px;
+      color: #ededed;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 8px;
       outline: none;
+      transition: border-color 150ms ease;
     }
-    #cmd:focus { border-color: rgba(255,176,58,0.55); }
-    #cmd::placeholder { color: rgba(245,247,255,0.35); }
+    #cmd:focus { border-color: rgba(245,183,76,0.5); }
+    #cmd::placeholder { color: rgba(237,237,237,0.3); }
     #send-btn {
-      padding: 0.8rem 1.3rem;
-      font-weight: 750;
-      font-size: 0.92rem;
-      color: #1a0d02;
-      background: linear-gradient(180deg, #ffc46b 0%, #ff9a3c 55%, #ff7a30 100%);
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 6px 22px rgba(255,140,50,0.38), inset 0 1px 0 rgba(255,255,255,0.5);
-    }
-    #send-btn:active { transform: scale(0.97); }
-    .examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-    .examples button {
-      font-size: 0.72rem;
-      padding: 0.32rem 0.7rem;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.05);
-      color: rgba(245,247,255,0.66);
-      cursor: pointer;
+      padding: 0.7rem 1.15rem;
+      font-weight: 600;
+      font-size: 13.5px;
       font-family: inherit;
+      color: #0a0a0a;
+      background: #fafafa;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 150ms ease;
     }
-    h2 { font-size: 0.72rem; margin: 0 0 0.55rem; color: #ffb03a; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; }
-    #positions:empty::after, #receipts:empty::after { content: 'None yet.'; font-size: 0.8rem; color: rgba(245,247,255,0.4); }
-    #positions, #receipts { display: grid; gap: 0.45rem; }
-    .row {
-      display: grid; gap: 0.15rem;
-      padding: 0.6rem 0.8rem;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.09);
-      font-size: 0.82rem;
+    #send-btn:hover { opacity: 0.88; }
+    .examples { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .examples button {
+      font-size: 11.5px;
+      font-family: inherit;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: none;
+      color: rgba(237,237,237,0.5);
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
     }
-    .row .meta { font-size: 0.7rem; color: rgba(245,247,255,0.5); font-variant-numeric: tabular-nums; }
-    .row .memo { font-family: ui-monospace, monospace; font-size: 0.66rem; color: rgba(255,176,58,0.75); word-break: break-all; }
-    .pos-line { display: flex; justify-content: space-between; }
-    .pnl-up { color: #6fe3a5; font-weight: 750; }
-    .pnl-down { color: #ff8f9d; font-weight: 750; }
+    .examples button:hover { color: #ededed; border-color: rgba(255,255,255,0.22); }
     #banner {
       display: none;
-      padding: 0.7rem 1rem;
-      border-radius: 14px;
-      font-size: 0.84rem;
-      background: rgba(255,77,94,0.14);
-      border: 1px solid rgba(255,77,94,0.35);
-      color: #ffd9de;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: rgba(255,90,110,0.08);
+      border: 1px solid rgba(255,90,110,0.25);
+      color: #ffb3bc;
     }
-    .foot { text-align: center; font-size: 0.7rem; color: rgba(245,247,255,0.38); }
+    #positions, #receipts { display: grid; }
+    #positions:empty::after, #receipts:empty::after { content: 'None yet.'; font-size: 12.5px; color: rgba(237,237,237,0.35); padding: 0.3rem 0.1rem; }
+    .row {
+      display: grid; gap: 0.2rem;
+      padding: 0.6rem 0.1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row .meta { font-size: 11px; color: rgba(237,237,237,0.42); font-variant-numeric: tabular-nums; }
+    .row .memo { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 10.5px; color: rgba(245,183,76,0.6); word-break: break-all; }
+    .pos-line { display: flex; justify-content: space-between; gap: 0.6rem; }
+    .pos-line .what { font-weight: 600; letter-spacing: -0.01em; }
+    .pnl-up { color: #7fd8a4; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .pnl-down { color: #ff8f9d; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .foot { text-align: center; font-size: 11px; color: rgba(237,237,237,0.3); line-height: 1.5; }
     </style>
   </head>
   <body>
     <main>
       <header>
+        <p class="eyebrow">Solana devnet · paper</p>
         <h1>Perp Desk</h1>
-        <p class="sub">Say the trade. The risk gate decides. Paper fills, hashed receipts, real Pyth devnet prices.</p>
+        <p class="sub">Say the trade. The risk gate decides. Paper fills, hashed receipts, real Pyth prices.</p>
       </header>
       <div id="banner"></div>
-      <section class="glass">
+      <section>
+        <p class="label">Market</p>
         <div id="price-line">
           <span id="sol-price">SOL —</span>
-          <span id="price-meta">loading Pyth devnet price…</span>
+          <span id="price-meta">loading Pyth devnet…</span>
         </div>
       </section>
-      <section class="glass">
+      <section>
+        <p class="label">Order</p>
         <form id="desk-form">
           <input id="cmd" type="text" placeholder="long sol 3x with 4" autocomplete="off">
           <button id="send-btn" type="submit">Desk it</button>
@@ -139,19 +156,19 @@
         <div class="examples">
           <button type="button" data-cmd="long sol 3x with 4">long sol 3x with 4</button>
           <button type="button" data-cmd="long sol 9x with 4">long sol 9x with 4</button>
-          <button type="button" data-cmd="buy yes on sol above 200 by friday for 5">buy yes on sol above 200…</button>
+          <button type="button" data-cmd="buy yes on sol above 200 by friday for 5">buy yes · sol above 200</button>
           <button type="button" data-cmd="close sol">close sol</button>
         </div>
       </section>
-      <section class="glass">
-        <h2>Open positions</h2>
+      <section>
+        <p class="label">Open positions</p>
         <div id="positions"></div>
       </section>
-      <section class="glass">
-        <h2>Receipts</h2>
+      <section>
+        <p class="label">Receipts</p>
         <div id="receipts"></div>
       </section>
-      <p class="foot">Paper fills only. No funds, no mainnet, no custody. Prices: Pyth SOL/USD on Solana devnet.</p>
+      <p class="foot">Paper fills only. No funds, no mainnet, no custody.<br>Prices: Pyth SOL/USD on Solana devnet.</p>
     </main>
     <script src="app.js" type="module"></script>
   </body>
