@@ -5,5 +5,5 @@ export function handle(desk, text) {
   if (!order.ok) return { status:'rejected', error: order.error };
   const risk = checkOrder(order, { open: desk.open });
   if (!risk.allowed) return { status:'blocked', reasons: risk.reasons, order };
-  return { status:'filled', receipt: desk.fill(order) };
+  try { return { status:'filled', receipt: desk.fill(order) }; } catch (e) { return { status:'rejected', error: e.message }; }
 }

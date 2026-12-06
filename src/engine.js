@@ -1,10 +1,17 @@
 // Paper trading engine. Every fill yields a receipt that can be written to Solana devnet as a memo.
 import { createHash } from 'node:crypto';
+import { newPool, quoteSpend } from './pmamm.js';
 export class Desk {
-  constructor(prices) { this.prices = { ...prices }; this.open = []; this.log = []; this.realized = 0; }
+  constructor(prices) { this.prices = { ...prices }; this.open = []; this.log = []; this.pools = {}; this.realized = 0; }
   fill(order) {
     if (order.kind === 'close') return this.close(order.market);
-    const entry = order.kind === 'perp' ? this.prices[order.market] : 0.5;
+    if (order.kind === 'prediction') {
+      const pool = this.pools[order.market] || newPool(100);
+      const q = quoteSpend(pool, order.side, order.size); this.pools[order.market] = q.next;
+      const pos = { ...order, entry: q.avgPrice, shares: q.shares, yesPriceAfter: q.priceAfter };
+      this.open.push(pos); return this.receipt('open', pos);
+    }
+    const entry = this.prices[order.market];
     if (order.kind === 'perp' && !entry) throw new Error('no price for ' + order.market);
     const pos = { ...order, entry };
     this.open.push(pos);

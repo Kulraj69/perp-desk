@@ -46,3 +46,12 @@ test('receipts deterministic memo format', () => {
   const r = handle(d, 'long sol 2x with 1');
   assert.match(r.receipt.memo, /^svd:[0-9a-f]{32}$/);
 });
+
+test('prediction orders price through pm-AMM and move the market', async () => {
+  const { Desk } = await import('../src/engine.js'); const { handle } = await import('../src/voice.js');
+  const d = new Desk({ SOL: 100 });
+  const a = handle(d, 'buy yes on sol above 100 by friday for 5'); assert.equal(a.status, 'filled');
+  const b = handle(d, 'buy yes on sol above 100 by friday for 5');
+  assert.ok(b.receipt.data.entry > a.receipt.data.entry);
+  assert.ok(b.receipt.data.yesPriceAfter > a.receipt.data.yesPriceAfter);
+});
