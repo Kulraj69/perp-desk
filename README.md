@@ -13,6 +13,14 @@ The desk parses it, checks it against a risk policy, fills it on paper, and writ
 
 Run: `npm install && npm test && node demo.mjs`
 
+## Web demo
+`web/` is a no-backend browser demo in the same language as the CLI: type a trade, watch the
+risk gate, see the paper fill and its hashed receipt, with the live Pyth devnet price. Serve it
+statically (`cd web && python3 -m http.server`) or host it anywhere. The browser build reimplements
+the receipt hash (sync JS SHA-256, tested against node:crypto) and the Pyth account decode
+(Buffer-free); parse, risk policy and pm-AMM are the repo's own files, copied verbatim.
+
+
 ## What is paper and what is real
 - Real: the Pyth price read from devnet, the pm-AMM maths, the risk policy, the receipt hashes.
 - Paper: fills. No funds, no mainnet, no custody. Devnet receipts are only attached when the burner has devnet SOL.
